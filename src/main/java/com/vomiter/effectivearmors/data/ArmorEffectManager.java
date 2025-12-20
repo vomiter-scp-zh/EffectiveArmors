@@ -5,11 +5,16 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.vomiter.effectivearmors.EffectiveArmors;
+import com.vomiter.effectivearmors.compat.CuriosCompat;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraftforge.fml.ModList;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
@@ -26,7 +31,7 @@ public class ArmorEffectManager extends SimpleJsonResourceReloadListener {
     public static Collection<ArmorEffectData> all() { return ENTRIES.values(); }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> jsons, ResourceManager manager, ProfilerFiller profiler) {
+    protected void apply(Map<ResourceLocation, JsonElement> jsons, @NotNull ResourceManager manager, @NotNull ProfilerFiller profiler) {
         Map<ResourceLocation, ArmorEffectData> temp = new HashMap<>();
         jsons.forEach((rl, json) -> {
             try {
@@ -40,12 +45,20 @@ public class ArmorEffectManager extends SimpleJsonResourceReloadListener {
         ENTRIES = Map.copyOf(temp);
     }
 
-    public static ItemStack[] getEquippedFour(net.minecraft.world.entity.player.Player p) {
-        return new ItemStack[]{
-                p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD),
-                p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST),
-                p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS),
-                p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET)
-        };
+    public static ItemStack[] getEquippedArmorAndCurios(Player p) {
+        List<ItemStack> out = new ArrayList<>(8);
+
+        // vanilla armor
+        out.add(p.getItemBySlot(EquipmentSlot.HEAD));
+        out.add(p.getItemBySlot(EquipmentSlot.CHEST));
+        out.add(p.getItemBySlot(EquipmentSlot.LEGS));
+        out.add(p.getItemBySlot(EquipmentSlot.FEET));
+
+        // curios (optional)
+        if (ModList.get().isLoaded("curios")) {
+            out.addAll(CuriosCompat.getEquippedCurios(p));
+        }
+
+        return out.toArray(ItemStack[]::new);
     }
 }

@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class ArmorEffectTrackerProvider implements ICapabilityProvider, net.minecraftforge.common.util.INBTSerializable<CompoundTag> {
     public static final Capability<IArmorEffectTracker> CAPABILITY = CapabilityManager.get(new CapabilityToken<>(){});
-    private final ArmorEffectTrackerImpl impl = new ArmorEffectTrackerImpl();
+    private final ArmorEffectTracker impl = new ArmorEffectTracker();
     private final LazyOptional<IArmorEffectTracker> opt = LazyOptional.of(() -> impl);
 
     @Override public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {

@@ -24,3 +24,4 @@ run
 # Files from Forge MDK
 forge*changelog.txt
 /src/generated/resources/.cache/
+/libs/magicaljewelry-1.20.1_1.6.0.jar

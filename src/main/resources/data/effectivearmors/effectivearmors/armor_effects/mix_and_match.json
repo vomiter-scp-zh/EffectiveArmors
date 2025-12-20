@@ -1,8 +1,8 @@
 {
   "armor": [
-    "#effectivearmors:test_helmets",
     "minecraft:iron_chestplate",
-    "minecraft:golden_leggings"
+    "minecraft:golden_leggings",
+    "magicaljewelry:gold_amulet"
   ],
   "effects": [
     { "id": "minecraft:luck", "amplifier": 1, "ambient": false, "show_particles": true, "show_icon": true }
