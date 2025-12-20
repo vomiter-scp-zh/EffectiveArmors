@@ -18,25 +18,25 @@ public class ForgeEventHandler {
     private static final int APPLY_INTERVAL_TICKS = 100;
 
     @SubscribeEvent
-    public void onEquipChanged(LivingEquipmentChangeEvent e) {
-        if (!(e.getEntity() instanceof Player p) || p.level().isClientSide) return;
+    public void onEquipChanged(LivingEquipmentChangeEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
 
         Set<ResourceLocation> matches = new HashSet<>();
         for (ArmorEffectData d : ArmorEffectManager.all()) {
-            if (d.matches(() -> ArmorEffectManager.getEquippedArmorAndCurios(p))) {
+            if (d.matches(() -> ArmorEffectManager.getEquippedArmorAndCurios(player))) {
                 matches.add(d.id());
             }
         }
-        p.getCapability(ArmorEffectTrackerProvider.CAPABILITY).ifPresent(cap -> cap.setActive(matches));
-        applyEffects(p);
+        player.getCapability(ArmorEffectTrackerProvider.CAPABILITY).ifPresent(cap -> cap.setActive(matches));
+        applyEffects(player);
     }
 
     @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide) return;
-        Player p = e.player;
+    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) return;
+        Player player = event.player;
 
-        if (p.tickCount % APPLY_INTERVAL_TICKS != 0) return;
-        applyEffects(p);
+        if (player.tickCount % APPLY_INTERVAL_TICKS != 0) return;
+        applyEffects(player);
     }
 }
