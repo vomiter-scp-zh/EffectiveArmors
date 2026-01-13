@@ -1,0 +1,13 @@
+{
+  "itemGroup.effectivearmors": "Example Mod Tab",
+  "block.effectivearmors.example_block": "Example Block",
+  "item.effectivearmors.example_item": "Example Item",
+
+  "effectivearmors.configuration.title": "EffectiveArmors Configs",
+  "effectivearmors.configuration.section.effectivearmors.common.toml": "EffectiveArmors Configs",
+  "effectivearmors.configuration.section.effectivearmors.common.toml.title": "EffectiveArmors Configs",
+  "effectivearmors.configuration.items": "Item List",
+  "effectivearmors.configuration.logDirtBlock": "Log Dirt Block",
+  "effectivearmors.configuration.magicNumberIntroduction": "Magic Number Text",
+  "effectivearmors.configuration.magicNumber": "Magic Number"
+}

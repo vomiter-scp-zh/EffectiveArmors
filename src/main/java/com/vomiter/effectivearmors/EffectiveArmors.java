@@ -1,44 +1,40 @@
 package com.vomiter.effectivearmors;
 
-import com.mojang.logging.LogUtils;
-import com.vomiter.effectivearmors.cap.ArmorEffectTrackerProvider;
+import com.vomiter.effectivearmors.cap.ArmorEffectTracker;
 import com.vomiter.effectivearmors.data.ArmorEffectManager;
 import com.vomiter.effectivearmors.data.ModItemTagProvider;
-import com.vomiter.effectivearmors.event.ForgeEventHandler;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import com.vomiter.effectivearmors.event.CommonEvents;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import org.slf4j.Logger;
+
+import com.mojang.logging.LogUtils;
+
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(EffectiveArmors.MOD_ID)
 public class EffectiveArmors {
+    // Define mod id in a common place for everything to reference
     public static final String MOD_ID = "effectivearmors";
+    // Directly reference a slf4j logger
     public static final Logger LOGGER = LogUtils.getLogger();
-
-
-    public EffectiveArmors() {
-        var modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        modBus.addListener(ModItemTagProvider::onGatherData);
-
-        IEventBus forgeBus = MinecraftForge.EVENT_BUS;
-        forgeBus.addListener(this::onAddReloadListeners);
-        forgeBus.addGenericListener(Entity.class, this::onAttachCaps);
-
-        forgeBus.register(new ForgeEventHandler());
-    }
 
     private void onAddReloadListeners(AddReloadListenerEvent e) {
         e.addListener(new ArmorEffectManager());
     }
 
-    private void onAttachCaps(AttachCapabilitiesEvent<Entity> e) {
-        if (e.getObject() instanceof net.minecraft.world.entity.player.Player) {
-            e.addCapability(new ResourceLocation(MOD_ID, "armor_effect_tracker"), new ArmorEffectTrackerProvider());
-        }
+    public EffectiveArmors(IEventBus modEventBus, ModContainer modContainer) {
+        modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(ArmorEffectTracker::onRegisterCaps);
+        modEventBus.addListener(ModItemTagProvider::onGatherData);
+        NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
+        new CommonEvents().init();
+        //modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
     }
 }

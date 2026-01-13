@@ -5,15 +5,14 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
-import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagBuilder;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,7 +26,7 @@ public class ModItemTagProvider extends ItemTagsProvider {
     }
 
     private TagKey<Item> create(String path){
-        return TagKey.create(Registries.ITEM, new ResourceLocation(EffectiveArmors.MOD_ID, path));
+        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(EffectiveArmors.MOD_ID, path));
     }
 
     @Override
@@ -36,8 +35,8 @@ public class ModItemTagProvider extends ItemTagsProvider {
     }
 
     public static void onGatherData(GatherDataEvent event){
-        CompletableFuture<TagsProvider.TagLookup<Block>> emptyBlockLookup =
-                CompletableFuture.completedFuture(new TagsProvider.TagLookup<Block>() {
+        CompletableFuture<TagLookup<Block>> emptyBlockLookup =
+                CompletableFuture.completedFuture(new TagLookup<Block>() {
                     @Override
                     public Optional<TagBuilder> apply(TagKey<Block> blockTagKey) {
                         return Optional.empty();

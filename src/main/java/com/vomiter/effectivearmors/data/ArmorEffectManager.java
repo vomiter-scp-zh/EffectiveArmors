@@ -11,7 +11,9 @@ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ArmorEffectManager extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new GsonBuilder().create();
@@ -29,12 +31,13 @@ public class ArmorEffectManager extends SimpleJsonResourceReloadListener {
     protected void apply(Map<ResourceLocation, JsonElement> jsons, ResourceManager manager, ProfilerFiller profiler) {
         Map<ResourceLocation, ArmorEffectData> temp = new HashMap<>();
         jsons.forEach((rl, json) -> {
+            EffectiveArmors.LOGGER.debug("loading {}", rl.toString());
             try {
                 JsonObject obj = json.getAsJsonObject();
                 ArmorEffectData data = ArmorEffectData.fromJson(rl, obj);
                 temp.put(data.id(), data);
             } catch (Exception ex) {
-                EffectiveArmors.LOGGER.error("Effective Armor Parsing Error at {}", rl);
+                EffectiveArmors.LOGGER.warn("Failed to load {}", rl);
             }
         });
         ENTRIES = Map.copyOf(temp);

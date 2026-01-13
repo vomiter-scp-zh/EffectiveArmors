@@ -3,6 +3,9 @@ package com.vomiter.effectivearmors.data;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -11,8 +14,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,7 +74,7 @@ public record ArmorEffectData(
             return Ingredient.of(tag);
         } else {
             ResourceLocation itemId = rl(s);
-            Item item = ForgeRegistries.ITEMS.getValue(itemId);
+            Item item = BuiltInRegistries.ITEM.get(itemId);
             if (item == null) throw new IllegalArgumentException("Unknown item id: " + itemId);
             return Ingredient.of(item);
         }
@@ -87,7 +88,9 @@ public record ArmorEffectData(
         }
 
         if (el.isJsonObject() || el.isJsonArray()) {
-            Ingredient ing = CraftingHelper.getIngredient(el, true);
+            Ingredient ing = Ingredient.CODEC.parse(JsonOps.INSTANCE, el)
+                    .result()
+                    .orElseThrow(() -> new IllegalArgumentException("Failed to parse Ingredient: " + el));
             if (ing == null) throw new IllegalArgumentException("Failed to parse Ingredient: " + el);
             return ing;
         }
@@ -96,9 +99,9 @@ public record ArmorEffectData(
 
     private static MobEffectInstance parseEffect(JsonObject obj) {
         ResourceLocation effId = rl(obj.get("id").getAsString());
-        MobEffect effect = ForgeRegistries.MOB_EFFECTS.getValue(effId);
-        if (effect == null) throw new IllegalArgumentException("Unknown effect id: " + effId);
-
+        Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.getHolder(effId).orElseThrow(
+                () -> new IllegalArgumentException("Unknown effect id: " + effId)
+        );
         int duration = 400;
         int amplifier = obj.has("amplifier") ? obj.get("amplifier").getAsInt() : 0;
         boolean ambient = obj.has("ambient") && obj.get("ambient").getAsBoolean();
@@ -109,7 +112,7 @@ public record ArmorEffectData(
     }
 
     private static ResourceLocation rl(String s) {
-        return new ResourceLocation(s);
+        return ResourceLocation.parse(s);
     }
 
     public boolean matches(Supplier<ItemStack[]> equippedSupplier) {
