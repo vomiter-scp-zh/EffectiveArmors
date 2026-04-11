@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -45,18 +46,18 @@ public class ArmorEffectManager extends SimpleJsonResourceReloadListener {
         ENTRIES = Map.copyOf(temp);
     }
 
-    public static ItemStack[] getEquippedArmorAndCurios(Player p) {
+    public static ItemStack[] getEquippedArmorAndCurios(LivingEntity living) {
         List<ItemStack> out = new ArrayList<>(8);
 
         // vanilla armor
-        out.add(p.getItemBySlot(EquipmentSlot.HEAD));
-        out.add(p.getItemBySlot(EquipmentSlot.CHEST));
-        out.add(p.getItemBySlot(EquipmentSlot.LEGS));
-        out.add(p.getItemBySlot(EquipmentSlot.FEET));
+        out.add(living.getItemBySlot(EquipmentSlot.HEAD));
+        out.add(living.getItemBySlot(EquipmentSlot.CHEST));
+        out.add(living.getItemBySlot(EquipmentSlot.LEGS));
+        out.add(living.getItemBySlot(EquipmentSlot.FEET));
 
         // curios (optional)
         if (ModList.get().isLoaded("curios")) {
-            out.addAll(CuriosCompat.getEquippedCurios(p));
+            out.addAll(CuriosCompat.getEquippedCurios(living));
         }
 
         return out.toArray(ItemStack[]::new);

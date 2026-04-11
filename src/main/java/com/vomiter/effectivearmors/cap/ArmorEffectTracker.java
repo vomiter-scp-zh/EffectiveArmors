@@ -7,6 +7,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.HashSet;
@@ -46,12 +47,12 @@ public class ArmorEffectTracker implements IArmorEffectTracker {
     }
 
     private static final int EFFECT_DURATION_TICKS = 200;
-    public static void applyEffects(Player p){
-        p.getCapability(ArmorEffectTrackerProvider.CAPABILITY).ifPresent(cap -> {
+    public static void applyEffects(LivingEntity living){
+        living.getCapability(ArmorEffectTrackerProvider.CAPABILITY).ifPresent(cap -> {
             if (cap.active().isEmpty()) return;
             Set<ResourceLocation> stillMatches = new HashSet<>();
             for (ArmorEffectData d : ArmorEffectManager.all()) {
-                if (cap.active().contains(d.id()) && d.matches(() -> ArmorEffectManager.getEquippedArmorAndCurios(p))) {
+                if (cap.active().contains(d.id()) && d.matches(() -> ArmorEffectManager.getEquippedArmorAndCurios(living))) {
                     stillMatches.add(d.id());
                     for (MobEffectInstance inst : d.effects()) {
                         MobEffectInstance toApply = new MobEffectInstance(
@@ -62,7 +63,7 @@ public class ArmorEffectTracker implements IArmorEffectTracker {
                                 inst.isVisible(),
                                 inst.showIcon()
                         );
-                        p.addEffect(toApply);
+                        living.addEffect(toApply);
                     }
                 }
             }

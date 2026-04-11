@@ -4,9 +4,11 @@ import com.vomiter.effectivearmors.cap.ArmorEffectTrackerProvider;
 import com.vomiter.effectivearmors.data.ArmorEffectData;
 import com.vomiter.effectivearmors.data.ArmorEffectManager;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.HashSet;
@@ -19,16 +21,27 @@ public class ForgeEventHandler {
 
     @SubscribeEvent
     public void onEquipChanged(LivingEquipmentChangeEvent event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
+        if(event.getEntity().level().isClientSide()) return;
+        var living = event.getEntity();
 
         Set<ResourceLocation> matches = new HashSet<>();
         for (ArmorEffectData d : ArmorEffectManager.all()) {
-            if (d.matches(() -> ArmorEffectManager.getEquippedArmorAndCurios(player))) {
+            if (d.matches(() -> ArmorEffectManager.getEquippedArmorAndCurios(living))) {
                 matches.add(d.id());
             }
         }
-        player.getCapability(ArmorEffectTrackerProvider.CAPABILITY).ifPresent(cap -> cap.setActive(matches));
-        applyEffects(player);
+        living.getCapability(ArmorEffectTrackerProvider.CAPABILITY).ifPresent(cap -> cap.setActive(matches));
+        applyEffects(living);
+    }
+
+    @SubscribeEvent
+    public void onLivingTick(LivingEvent.LivingTickEvent event){
+        LivingEntity entity = event.getEntity();
+        if(entity.level().isClientSide()) return;
+
+        if (entity.tickCount % APPLY_INTERVAL_TICKS != 0) return;
+        applyEffects(entity);
+
     }
 
     @SubscribeEvent

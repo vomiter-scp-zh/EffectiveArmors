@@ -48,8 +48,6 @@ public class EffectiveArmors {
     }
 
     private void onAttachCaps(AttachCapabilitiesEvent<Entity> e) {
-        if (e.getObject() instanceof net.minecraft.world.entity.player.Player) {
-            e.addCapability(new ResourceLocation(MOD_ID, "armor_effect_tracker"), new ArmorEffectTrackerProvider());
-        }
+        e.addCapability(new ResourceLocation(MOD_ID, "armor_effect_tracker"), new ArmorEffectTrackerProvider());
     }
 }
