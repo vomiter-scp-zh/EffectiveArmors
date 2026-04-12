@@ -16,6 +16,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.HashSet;
 import java.util.Set;
 
+import static com.vomiter.effectivearmors.cap.ArmorEffectTracker.applyEffects;
+
 public class CommonEvents {
     private static final int APPLY_INTERVAL_TICKS = 100;
     private static final int EFFECT_DURATION_TICKS = 200;
@@ -25,30 +27,6 @@ public class CommonEvents {
         bus.addListener(this::onPlayerTick);
     }
 
-    public void applyEffects(Player p){
-        IArmorEffectTracker cap = ArmorEffectTracker.get(p);
-        if (cap.active().isEmpty()) return;
-        Set<ResourceLocation> stillMatches = new HashSet<>();
-        for (ArmorEffectData d : ArmorEffectManager.all()) {
-            if (cap.active().contains(d.id()) && d.matches(() -> ArmorEffectManager.getEquippedFour(p))) {
-                stillMatches.add(d.id());
-                for (MobEffectInstance inst : d.effects()) {
-                    // 以 20 秒時長重貼；放大器與是否顯示粒子沿用資料
-                    MobEffectInstance toApply = new MobEffectInstance(
-                            inst.getEffect(),
-                            EFFECT_DURATION_TICKS,
-                            inst.getAmplifier(),
-                            inst.isAmbient(),
-                            inst.isVisible(),
-                            inst.showIcon()
-                    );
-                    p.addEffect(toApply);
-                }
-            }
-        }
-        cap.setActive(stillMatches); // 清掉已不再符合的 id
-    };
-
     public void onEquipChanged(LivingEquipmentChangeEvent e) {
         if (!(e.getEntity() instanceof Player p) || p.level().isClientSide) return;
         EffectiveArmors.LOGGER.debug("debug equipment change");
@@ -56,7 +34,7 @@ public class CommonEvents {
         Set<ResourceLocation> matches = new HashSet<>();
         for (ArmorEffectData d : ArmorEffectManager.all()) {
             EffectiveArmors.LOGGER.debug("Testing: {}", d.id());
-            if (d.matches(() -> ArmorEffectManager.getEquippedFour(p))) {
+            if (d.matches(() -> ArmorEffectManager.getEquippedArmorAndCurios(p))) {
                 matches.add(d.id());
                 EffectiveArmors.LOGGER.debug("Matched: {}", d.id());
             }

@@ -1,7 +1,10 @@
 package com.vomiter.effectivearmors.cap;
 
 import com.vomiter.effectivearmors.EffectiveArmors;
+import com.vomiter.effectivearmors.data.ArmorEffectData;
+import com.vomiter.effectivearmors.data.ArmorEffectManager;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.capabilities.EntityCapability;
@@ -43,5 +46,31 @@ public class ArmorEffectTracker implements IArmorEffectTracker {
                 (player, ctx) -> CACHE.computeIfAbsent(player, p -> new ArmorEffectTracker())
         );
     }
+
+    private static final int EFFECT_DURATION_TICKS = 200;
+    public static void applyEffects(Player p){
+        var cap = p.getCapability(CAPABILITY);
+        if(cap == null) return;
+        if (cap.active().isEmpty()) return;
+        Set<ResourceLocation> stillMatches = new HashSet<>();
+        for (ArmorEffectData d : ArmorEffectManager.all()) {
+            if (cap.active().contains(d.id()) && d.matches(() -> ArmorEffectManager.getEquippedArmorAndCurios(p))) {
+                stillMatches.add(d.id());
+                for (MobEffectInstance inst : d.effects()) {
+                    MobEffectInstance toApply = new MobEffectInstance(
+                            inst.getEffect(),
+                            EFFECT_DURATION_TICKS,
+                            inst.getAmplifier(),
+                            inst.isAmbient(),
+                            inst.isVisible(),
+                            inst.showIcon()
+                    );
+                    p.addEffect(toApply);
+                }
+            }
+        }
+        cap.setActive(stillMatches);
+    }
+
 
 }

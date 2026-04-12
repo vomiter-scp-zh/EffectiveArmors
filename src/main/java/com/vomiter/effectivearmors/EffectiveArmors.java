@@ -1,9 +1,11 @@
 package com.vomiter.effectivearmors;
 
 import com.vomiter.effectivearmors.cap.ArmorEffectTracker;
+import com.vomiter.effectivearmors.compat.CuriosCompat;
 import com.vomiter.effectivearmors.data.ArmorEffectManager;
 import com.vomiter.effectivearmors.data.ModItemTagProvider;
 import com.vomiter.effectivearmors.event.CommonEvents;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import org.slf4j.Logger;
 
@@ -36,5 +38,12 @@ public class EffectiveArmors {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            IEventBus forgeBus = NeoForge.EVENT_BUS;
+            if(ModList.get().isLoaded("curios")){
+                forgeBus.addListener(CuriosCompat::onCurioChangeEvent);
+            }
+        });
+
     }
 }

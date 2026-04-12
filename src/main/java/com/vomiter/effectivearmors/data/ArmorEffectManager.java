@@ -5,15 +5,17 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.vomiter.effectivearmors.EffectiveArmors;
+import com.vomiter.effectivearmors.compat.CuriosCompat;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class ArmorEffectManager extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new GsonBuilder().create();
@@ -51,4 +53,22 @@ public class ArmorEffectManager extends SimpleJsonResourceReloadListener {
                 p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET)
         };
     }
+
+    public static ItemStack[] getEquippedArmorAndCurios(Player p) {
+        List<ItemStack> out = new ArrayList<>(8);
+
+        // vanilla armor
+        out.add(p.getItemBySlot(EquipmentSlot.HEAD));
+        out.add(p.getItemBySlot(EquipmentSlot.CHEST));
+        out.add(p.getItemBySlot(EquipmentSlot.LEGS));
+        out.add(p.getItemBySlot(EquipmentSlot.FEET));
+
+        // curios (optional)
+        if (ModList.get().isLoaded("curios")) {
+            out.addAll(CuriosCompat.getEquippedCurios(p));
+        }
+
+        return out.toArray(ItemStack[]::new);
+    }
+
 }
